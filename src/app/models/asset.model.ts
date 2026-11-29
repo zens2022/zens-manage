@@ -12,6 +12,7 @@ export interface AssetRecord {
   date: string; // YYYY-MM-DD
   items: AssetItem[];
   total: number;
+  notes?: string[];
   createdAt: string;
   updatedAt: string;
 }

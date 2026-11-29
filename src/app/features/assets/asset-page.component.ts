@@ -73,7 +73,7 @@ export class AssetPageComponent implements OnInit {
     const lastRecord = assets.length > 0 ? assets[0] : undefined;
     const lastItems = this.localService.getLastItems();
     const dialogRef = this.dialog.open(AssetDialogComponent, {
-      width: lastRecord ? '840px' : '740px',
+      width: '860px',
       maxWidth: '95vw',
       data: { lastItems, lastRecordDate: lastRecord?.date }
     });
@@ -89,10 +89,17 @@ export class AssetPageComponent implements OnInit {
   }
 
   openEditDialog(record: AssetRecord): void {
+    const assets = this.localService.getAssets();
+    const idx = assets.findIndex(a => a.id === record.id);
+    const prevRecord = idx !== -1 && idx + 1 < assets.length ? assets[idx + 1] : undefined;
     const dialogRef = this.dialog.open(AssetDialogComponent, {
-      width: '740px',
+      width: '860px',
       maxWidth: '95vw',
-      data: { editRecord: record }
+      data: {
+        editRecord: record,
+        lastItems: prevRecord?.items,
+        lastRecordDate: prevRecord?.date
+      }
     });
 
     dialogRef.afterClosed().subscribe(result => {

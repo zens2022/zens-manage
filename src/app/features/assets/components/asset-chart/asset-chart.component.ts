@@ -110,6 +110,21 @@ export class AssetChartComponent implements OnInit, OnChanges, OnDestroy {
             `;
           }
 
+          let notesContent = '';
+          if (currentRecord.notes && currentRecord.notes.length > 0) {
+            const listItems = currentRecord.notes
+              .map(n => `<li style="margin: 2px 0;">${this.escapeHtml(n)}</li>`)
+              .join('');
+            notesContent = `
+              <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #e0e0e0; font-size: 12.5px;">
+                <div style="color: #92400e; font-weight: 600; margin-bottom: 4px;">📝 Period Notes:</div>
+                <ul style="margin: 0; padding-left: 16px; color: #334155; max-width: 260px; white-space: normal;">
+                  ${listItems}
+                </ul>
+              </div>
+            `;
+          }
+
           return `
             <div style="font-family: Roboto, -apple-system, sans-serif; min-width: 190px;">
               <div style="font-size: 13px; color: #666; margin-bottom: 4px;">📅 Date: <b>${p.name}</b></div>
@@ -117,6 +132,7 @@ export class AssetChartComponent implements OnInit, OnChanges, OnDestroy {
                 Total Net Worth: NT$ ${currentTotal.toLocaleString()}
               </div>
               ${diffContent}
+              ${notesContent}
               <div style="margin-top: 8px; font-size: 11.5px; color: #3f51b5;">👉 Click to view details below</div>
             </div>
           `;
@@ -192,5 +208,14 @@ export class AssetChartComponent implements OnInit, OnChanges, OnDestroy {
     };
 
     this.chartInstance.setOption(option);
+  }
+
+  private escapeHtml(text: string): string {
+    return text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
   }
 }

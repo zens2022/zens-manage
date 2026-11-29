@@ -164,6 +164,9 @@ export class LocalStorageService {
     }));
 
     const total = items.reduce((sum, item) => sum + item.value, 0);
+    const notes = Array.isArray(record.notes)
+      ? record.notes.map(n => n.trim()).filter(n => n.length > 0)
+      : [];
 
     let savedRecord: AssetRecord;
 
@@ -175,6 +178,7 @@ export class LocalStorageService {
           date: record.date,
           items,
           total,
+          notes,
           updatedAt: now
         };
         currentData.assets[index] = savedRecord;
@@ -184,6 +188,7 @@ export class LocalStorageService {
           date: record.date,
           items,
           total,
+          notes,
           createdAt: now,
           updatedAt: now
         };
@@ -195,6 +200,7 @@ export class LocalStorageService {
         date: record.date,
         items,
         total,
+        notes,
         createdAt: now,
         updatedAt: now
       };
@@ -237,6 +243,9 @@ export class LocalStorageService {
         category: it.category || 'none'
       })),
       total: Number(a.total) || 0,
+      notes: Array.isArray(a.notes)
+        ? a.notes.map((n: any) => String(n).trim()).filter(Boolean)
+        : [],
       createdAt: a.createdAt || new Date().toISOString(),
       updatedAt: a.updatedAt || new Date().toISOString()
     }));

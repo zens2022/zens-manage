@@ -38,3 +38,7 @@ html, body {
   &.other { background: #fff3e0; color: #ef6c00; }
   &.none { background: #f1f5f9; color: #64748b; }
 }
+
+.multiline-tooltip {
+  white-space: pre-line !important;
+}

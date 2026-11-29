@@ -39,6 +39,16 @@
           @if (entry.isLatest) {
             <span class="status-chip">LATEST</span>
           }
+          @if (entry.record.notes && entry.record.notes.length > 0) {
+            <span
+              class="note-pill"
+              (click)="toggleExpand(entry.record.id, $event)"
+              [matTooltip]="getNotesTooltip(entry.record.notes)"
+              matTooltipClass="multiline-tooltip">
+              <mat-icon>sticky_note_2</mat-icon>
+              <span>{{ entry.record.notes.length }}</span>
+            </span>
+          }
         </div>
 
         <!-- Continuous Vertical Spine & Node -->
@@ -59,6 +69,12 @@
               <span class="rail-date">{{ entry.record.date }}</span>
               @if (entry.isLatest) {
                 <span class="status-chip">LATEST</span>
+              }
+              @if (entry.record.notes && entry.record.notes.length > 0) {
+                <span class="note-pill">
+                  <mat-icon>sticky_note_2</mat-icon>
+                  <span>{{ entry.record.notes.length }}</span>
+                </span>
               }
             </div>
 
@@ -143,6 +159,20 @@
           <!-- Expandable Breakdown Details -->
           <div class="timeline-body-wrapper" [class.collapsed]="!isExpanded(entry.record.id)">
             <div class="timeline-body">
+              @if (entry.record.notes && entry.record.notes.length > 0) {
+                <div class="notes-card">
+                  <div class="notes-card-header">
+                    <mat-icon class="notes-card-icon">sticky_note_2</mat-icon>
+                    <span>Period Notes &amp; Highlights ({{ entry.record.notes.length }})</span>
+                  </div>
+                  <ul class="notes-bullet-list">
+                    @for (note of entry.record.notes; track $index) {
+                      <li>{{ note }}</li>
+                    }
+                  </ul>
+                </div>
+              }
+
               <div class="breakdown-header">
                 <span class="breakdown-title">
                   <mat-icon class="breakdown-icon">view_list</mat-icon>

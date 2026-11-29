@@ -2,15 +2,22 @@
   <!-- Header & quick tools -->
   <div class="dialog-header">
     <div class="header-left">
-      <mat-icon class="header-icon">{{ isEdit ? 'edit_note' : 'post_add' }}</mat-icon>
-      <h2 class="dialog-title">{{ isEdit ? 'Edit Asset Record' : 'New Asset Record' }}</h2>
+      <div class="header-icon-wrap" [class.edit-mode]="isEdit">
+        <mat-icon class="header-icon">{{ isEdit ? 'edit_note' : 'post_add' }}</mat-icon>
+      </div>
+      <div class="header-text">
+        <h2 class="dialog-title">{{ isEdit ? 'Edit Asset Record' : 'New Asset Record' }}</h2>
+        <span class="dialog-subtitle">
+          {{ isEdit ? 'Update asset balances and period notes' : 'Log current asset balances and notable events since last checkpoint' }}
+        </span>
+      </div>
     </div>
 
     <div class="header-actions">
       @if (!isEdit && data.lastItems && data.lastItems.length > 0) {
         <button mat-stroked-button color="primary" type="button" (click)="loadLastItems()" class="quick-btn">
           <mat-icon>history</mat-icon>
-          Load Previous Items ({{ data.lastItems.length }})
+          Reset to Previous ({{ data.lastItems.length }})
         </button>
       }
       <button mat-icon-button mat-dialog-close class="close-btn" title="Close">
@@ -45,89 +52,155 @@
     </button>
   </div>
 
-  <!-- Compact items table -->
-  <div class="table-container">
-    <table class="compact-table">
-      <thead>
-        <tr>
-          <th class="th-index">#</th>
-          <th class="th-category">Category</th>
-          <th class="th-name">Item Name</th>
-          @if (showPreviousColumn) {
-            <th class="th-prev" [matTooltip]="'Previous record: ' + data.lastRecordDate">
-              Prev ({{ data.lastRecordDate }})
-            </th>
-          }
-          <th class="th-value">Amount (NT$)</th>
-          <th class="th-action">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (item of items; track item.id; let i = $index) {
-          <tr class="item-row">
-            <td class="td-index">{{ i + 1 }}</td>
-            <td class="td-category">
-              <select class="compact-select" [(ngModel)]="item.category">
-                <option value="none">Uncategorized</option>
-                <option value="cash">💵 Cash</option>
-                <option value="investment">📈 Investment</option>
-                <option value="other">📂 Other</option>
-              </select>
-            </td>
-            <td class="td-name">
-              <input
-                type="text"
-                class="compact-input"
-                [(ngModel)]="item.name"
-                placeholder="Item name (e.g. Savings, Brokerage)"
-                required
-              />
-            </td>
+  <!-- Scrollable body: Asset items table + Period notes -->
+  <div class="dialog-body">
+    <!-- Compact items table -->
+    <div class="table-container">
+      <table class="compact-table">
+        <thead>
+          <tr>
+            <th class="th-index">#</th>
+            <th class="th-category">Category</th>
+            <th class="th-name">Item Name</th>
             @if (showPreviousColumn) {
-              <td class="td-prev">
-                @if (item.prevValue !== undefined) {
-                  <button
-                    type="button"
-                    class="prev-value-btn"
-                    (click)="applyPrevValue(item)"
-                    matTooltip="Click to fill with previous amount">
-                    NT$ {{ item.prevValue.toLocaleString() }}
-                  </button>
-                } @else {
-                  <span class="prev-empty">—</span>
-                }
-              </td>
+              <th class="th-prev" [matTooltip]="'Previous record: ' + data.lastRecordDate">
+                Prev ({{ data.lastRecordDate }})
+              </th>
             }
-            <td class="td-value">
-              <div class="currency-input-wrap">
-                <span class="currency-prefix">NT$</span>
+            <th class="th-value">Amount (NT$)</th>
+            <th class="th-action">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items; track item.id; let i = $index) {
+            <tr class="item-row">
+              <td class="td-index">{{ i + 1 }}</td>
+              <td class="td-category">
+                <select class="compact-select" [(ngModel)]="item.category">
+                  <option value="none">Uncategorized</option>
+                  <option value="cash">💵 Cash</option>
+                  <option value="investment">📈 Investment</option>
+                  <option value="other">📂 Other</option>
+                </select>
+              </td>
+              <td class="td-name">
                 <input
-                  type="number"
-                  class="compact-input input-number"
-                  [(ngModel)]="item.value"
-                  (keydown.enter)="onEnterValue(i)"
-                  placeholder="0"
+                  type="text"
+                  class="compact-input"
+                  [(ngModel)]="item.name"
+                  placeholder="Item name (e.g. Savings, Brokerage)"
                   required
                 />
-              </div>
-            </td>
-            <td class="td-action">
+              </td>
+              @if (showPreviousColumn) {
+                <td class="td-prev">
+                  @if (item.prevValue !== undefined) {
+                    <button
+                      type="button"
+                      class="prev-value-btn"
+                      (click)="applyPrevValue(item)"
+                      matTooltip="Click to fill with previous amount">
+                      NT$ {{ item.prevValue.toLocaleString() }}
+                    </button>
+                  } @else {
+                    <span class="prev-empty">—</span>
+                  }
+                </td>
+              }
+              <td class="td-value">
+                <div class="currency-input-wrap">
+                  <span class="currency-prefix">NT$</span>
+                  <input
+                    type="number"
+                    class="compact-input input-number"
+                    [(ngModel)]="item.value"
+                    (keydown.enter)="onEnterValue(i)"
+                    placeholder="0"
+                    required
+                  />
+                </div>
+              </td>
+              <td class="td-action">
+                <button
+                  mat-icon-button
+                  type="button"
+                  class="delete-btn"
+                  color="warn"
+                  (click)="removeItem(i)"
+                  [disabled]="items.length === 1"
+                  matTooltip="Delete this item"
+                >
+                  <mat-icon>delete_outline</mat-icon>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Period Notes & Highlights (Bulleted list) -->
+    <div class="notes-section">
+      <div class="notes-header">
+        <div class="notes-title-row">
+          <mat-icon class="notes-icon">sticky_note_2</mat-icon>
+          <span class="notes-title">Period Notes &amp; Highlights</span>
+          @if (getActiveNotesCount() > 0) {
+            <span class="notes-count-badge">{{ getActiveNotesCount() }}</span>
+          }
+        </div>
+        <span class="notes-hint">
+          Notable events since last record (e.g. new phone, laptop, travel, special investments)
+        </span>
+      </div>
+
+      @if (notes.length > 0) {
+        <ul class="notes-list">
+          @for (note of notes; track note.id; let i = $index) {
+            <li class="note-item">
+              <span class="note-bullet"></span>
+              <input
+                type="text"
+                class="note-edit-input"
+                [(ngModel)]="note.text"
+                placeholder="Enter note..."
+              />
               <button
                 mat-icon-button
                 type="button"
-                class="delete-btn"
-                color="warn"
-                (click)="removeItem(i)"
-                [disabled]="items.length === 1"
-                matTooltip="Delete this item"
+                class="note-remove-btn"
+                (click)="removeNote(i)"
+                matTooltip="Remove note"
               >
-                <mat-icon>delete_outline</mat-icon>
+                <mat-icon>close</mat-icon>
               </button>
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
+            </li>
+          }
+        </ul>
+      }
+
+      <div class="note-add-row">
+        <span class="note-bullet draft"></span>
+        <input
+          type="text"
+          class="compact-input note-new-input"
+          [(ngModel)]="newNoteText"
+          (keydown.enter)="$event.preventDefault(); addNote()"
+          placeholder="Add a bullet note (press Enter to add)..."
+        />
+        <button
+          mat-stroked-button
+          color="primary"
+          type="button"
+          class="note-add-btn"
+          (click)="addNote()"
+          [disabled]="!newNoteText.trim()"
+        >
+          <mat-icon>add</mat-icon>
+          Add
+        </button>
+      </div>
+    </div>
   </div>
 
   @if (errorMessage) {
@@ -140,11 +213,17 @@
   <!-- Dialog actions -->
   <div class="dialog-actions">
     <div class="footer-hint">
-      {{ items.length }} item(s) in total
+      {{ items.length }} item(s)
+      @if (getActiveNotesCount() > 0) {
+        <span class="hint-sep">·</span>
+        {{ getActiveNotesCount() }} note(s)
+      }
     </div>
     <div class="actions-right">
       <button mat-button mat-dialog-close>Cancel</button>
-      <button mat-flat-button color="primary" (click)="onSave()" class="save-btn">Save Record</button>
+      <button mat-flat-button color="primary" (click)="onSave()" class="save-btn">
+        {{ isEdit ? 'Save Changes' : 'Save Record' }}
+      </button>
     </div>
   </div>
 </div>

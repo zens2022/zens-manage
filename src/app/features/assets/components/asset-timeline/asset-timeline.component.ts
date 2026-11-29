@@ -192,6 +192,11 @@ export class AssetTimelineComponent implements OnChanges {
     return Math.round((itemValue / total) * 1000) / 10;
   }
 
+  getNotesTooltip(notes?: string[]): string {
+    if (!notes || notes.length === 0) return '';
+    return notes.map(n => `• ${n}`).join('\n');
+  }
+
   /**
    * Jump to record's page in timeline, expand detail, and scroll with pulse highlight
    */
