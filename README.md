@@ -30,11 +30,14 @@ The entire system enforces **End-to-End Encryption (E2EE)**: all asset records�
   * Automatically downloads cloud data when local storage is empty to prevent accidental overwrites or data loss.
   * Supports 3.5s debounced background auto-upload and manual force-sync from the top navigation bar.
 * 📈 **Interactive Dual Charts (ECharts)**:
-  * **Total Net Worth Trend**: Visualizes long-term growth curve, calculating change amounts and percentage variations compared to previous periods.
-  * **Asset Category Trend**: Tracks accumulation and relative percentage share across "Cash, Investment, Other, Uncategorized" over time with interactive legend filtering.
-  * Clicking any chart node smoothly scrolls and flashes the corresponding table row below.
+  * **Total Net Worth Trend**: Visualizes long-term growth curve, calculating period-over-period change amounts, percentage variations, and any recorded period notes in hover tooltips.
+  * **Asset Category Trend**: Tracks accumulation, period-over-period category deltas, and relative percentage share across "Cash, Investment, Other, Uncategorized" over time with interactive legend filtering.
+  * Clicking any chart node smoothly jumps to, expands, and highlights the corresponding timeline checkpoint below.
+* 🗓️ **Interactive Asset Timeline**: Displays historical checkpoints along a vertical timeline with aligned category columns, period-over-period change badges, expandable allocation details with share bars, sort toggling, and pagination.
+* 📝 **Bulleted Period Notes & Highlights**: Attach itemized notes to each asset checkpoint to document major events since the previous record (e.g., non-routine purchases such as a new phone/laptop, travel, or special investment moves). Notes are previewable as timeline badges, expanded cards, and chart tooltips, and are preserved across E2EE sync and JSON backups.
 * 🏷️ **Asset Categorization & Badges**: Each entry supports category tagging (Cash, Investment, Other, Uncategorized), presented as colored badges with full backward compatibility for older records.
-* 📑 **One-Click Item Carryover**: When adding a new record, automatically load previous item names and categories with zeroed values to streamline entry.
+* 📑 **Unified Create/Edit Dialog & Previous Value Comparison**: Automatically carries over previous item names and categories when creating a record, and displays a `Prev` comparison column in both create and edit dialogs with one-click fill from the prior checkpoint.
+* 💾 **JSON Backup Export & Import**: Export all decrypted asset records (including categories and period notes) to a timestamped JSON file or restore from a backup directly via the top-right menu, automatically triggering cloud sync.
 * 📡 **Offline Resilience**: Monitors online/offline states in real time. When offline, data is safely encrypted locally and queued for automatic sync once the connection is restored.
 
 ---
@@ -67,6 +70,7 @@ Extract user identity (sub + email) ──► PBKDF2 (100,000 iterations) ──
 LocalStorage JSON Payload:                                                                               Google Drive JSON Payload:
 {                                                                                                        {
   "zensEncrypted": true,                                                                                   "zensEncrypted": true,
+  "version": 1,                                                                                            "version": 1,
   "iv": "<Base64_IV>",                                                                                     "iv": "<Base64_IV>",
   "ciphertext": "<Base64_Ciphertext>"                                                                      "ciphertext": "<Base64_Ciphertext>"
 }                                                                                                        }
@@ -120,7 +124,7 @@ To set up your own Google OAuth login and Google Drive sync:
 4. Go to **Credentials** > **Create Credentials** > **OAuth 2.0 Client ID**:
    * **Application Type**: Web application
    * **Authorized JavaScript origins**:
-     * Local testing: `http://localhost:4200`
+     * Local testing: `http://localhost:4200` (and `http://localhost:3000` if using local Docker)
      * Production: `https://zens2022.github.io` *(Note: Must not contain paths or trailing slashes)*
 5. Copy the generated **Client ID** and update `src/environments/environment.ts` and `environment.prod.ts` (`googleClientId`).
 
@@ -165,8 +169,8 @@ zens-manage/
 │   │   │   ├── components/         # Presentational components
 │   │   │   │   ├── asset-chart/          # ECharts total net worth trend chart
 │   │   │   │   ├── asset-category-chart/ # ECharts asset category distribution chart
-│   │   │   │   ├── asset-dialog/         # Create/edit asset record dialog
-│   │   │   │   ├── asset-table/          # Asset table with pagination & category badges
+│   │   │   │   ├── asset-dialog/         # Unified create/edit asset record & bulleted notes dialog
+│   │   │   │   ├── asset-timeline/       # Chronological asset timeline with expandable details & notes
 │   │   │   │   └── auth-lock/            # Unauthenticated security lock screen
 │   │   │   ├── asset-page.component.ts/html/scss  # Main asset smart container
 │   │   ├── models/                 # Global TypeScript models and constants
