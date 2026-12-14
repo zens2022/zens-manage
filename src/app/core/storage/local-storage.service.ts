@@ -1,5 +1,5 @@
 import { Injectable, signal, inject } from '@angular/core';
-import { AssetItem, AssetRecord, ZensAppData } from '../../models/asset.model';
+import { AssetItem, AssetRecord, ZensAppData, normalizePeriodNotes } from '../../models/asset.model';
 import { CryptoService } from '../crypto/crypto.service';
 
 @Injectable({
@@ -47,6 +47,8 @@ export class LocalStorageService {
       }
       if (!parsed.assets || !Array.isArray(parsed.assets)) {
         parsed.assets = [];
+      } else {
+        parsed.assets = this.normalizeAssets(parsed.assets);
       }
       return parsed;
     } catch {
@@ -65,6 +67,7 @@ export class LocalStorageService {
     try {
       const decrypted = await this.cryptoService.decrypt<ZensAppData>(raw);
       if (decrypted && Array.isArray(decrypted.assets)) {
+        decrypted.assets = this.normalizeAssets(decrypted.assets);
         this.appData.set(decrypted);
       }
     } catch (err) {
@@ -86,20 +89,31 @@ export class LocalStorageService {
     return this.appData();
   }
 
+  private normalizeAssets(assets: AssetRecord[]): AssetRecord[] {
+    return assets.map(a => ({
+      ...a,
+      notes: normalizePeriodNotes(a.notes)
+    }));
+  }
+
   /**
    * Overwrite entire AppData (update lastModified and encrypt to local storage)
    */
   saveData(data: ZensAppData, updateTimestamp: boolean = true): void {
+    const normalized: ZensAppData = {
+      ...data,
+      assets: Array.isArray(data.assets) ? this.normalizeAssets(data.assets) : []
+    };
     if (updateTimestamp) {
-      data.lastModified = new Date().toISOString();
-      data.deviceId = this.getDeviceId();
+      normalized.lastModified = new Date().toISOString();
+      normalized.deviceId = this.getDeviceId();
     }
-    this.appData.set({ ...data });
+    this.appData.set(normalized);
 
     if (typeof window === 'undefined') return;
 
     if (this.cryptoService.hasKey()) {
-      this.cryptoService.encrypt(data).then(encryptedStr => {
+      this.cryptoService.encrypt(normalized).then(encryptedStr => {
         localStorage.setItem(this.STORAGE_KEY, encryptedStr);
       }).catch(err => {
         console.error('[LocalStorage] Failed to encrypt data', err);
@@ -164,9 +178,7 @@ export class LocalStorageService {
     }));
 
     const total = items.reduce((sum, item) => sum + item.value, 0);
-    const notes = Array.isArray(record.notes)
-      ? record.notes.map(n => n.trim()).filter(n => n.length > 0)
-      : [];
+    const notes = normalizePeriodNotes(record.notes);
 
     let savedRecord: AssetRecord;
 
@@ -243,9 +255,7 @@ export class LocalStorageService {
         category: it.category || 'none'
       })),
       total: Number(a.total) || 0,
-      notes: Array.isArray(a.notes)
-        ? a.notes.map((n: any) => String(n).trim()).filter(Boolean)
-        : [],
+      notes: normalizePeriodNotes(a.notes),
       createdAt: a.createdAt || new Date().toISOString(),
       updatedAt: a.updatedAt || new Date().toISOString()
     }));

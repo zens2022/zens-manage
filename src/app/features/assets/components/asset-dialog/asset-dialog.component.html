@@ -139,7 +139,7 @@
       </table>
     </div>
 
-    <!-- Period Notes & Highlights (Bulleted list) -->
+    <!-- Period Notes & Highlights (Bulleted list with amount & subtotal) -->
     <div class="notes-section">
       <div class="notes-header">
         <div class="notes-title-row">
@@ -149,9 +149,16 @@
             <span class="notes-count-badge">{{ getActiveNotesCount() }}</span>
           }
         </div>
-        <span class="notes-hint">
-          Notable events since last record (e.g. new phone, laptop, travel, special investments)
-        </span>
+        @if (getActiveNotesCount() > 0) {
+          <div class="notes-subtotal-chip" [class]="getAmountColorClass(calculateNotesSubtotal())">
+            <span class="subtotal-label">Subtotal:</span>
+            <span class="subtotal-val">{{ formatSignedAmount(calculateNotesSubtotal()) }}</span>
+          </div>
+        } @else {
+          <span class="notes-hint">
+            Notable events &amp; amounts (use + for income, - for expense, 0 if N/A)
+          </span>
+        }
       </div>
 
       @if (notes.length > 0) {
@@ -165,6 +172,15 @@
                 [(ngModel)]="note.text"
                 placeholder="Enter note..."
               />
+              <div class="note-amount-box" [class]="getAmountColorClass(note.amount)">
+                <span class="note-currency">NT$</span>
+                <input
+                  type="number"
+                  class="note-amount-input"
+                  [(ngModel)]="note.amount"
+                  placeholder="0"
+                />
+              </div>
               <button
                 mat-icon-button
                 type="button"
@@ -188,6 +204,16 @@
           (keydown.enter)="$event.preventDefault(); addNote()"
           placeholder="Add a bullet note (press Enter to add)..."
         />
+        <div class="note-new-amount-wrap" [class]="getAmountColorClass(newNoteAmount)">
+          <span class="note-currency">NT$</span>
+          <input
+            type="number"
+            class="compact-input note-new-amount-input"
+            [(ngModel)]="newNoteAmount"
+            (keydown.enter)="$event.preventDefault(); addNote()"
+            placeholder="0 (±)"
+          />
+        </div>
         <button
           mat-stroked-button
           color="primary"

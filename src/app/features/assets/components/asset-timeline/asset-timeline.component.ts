@@ -10,6 +10,9 @@ import {
   AssetRecord,
   AssetCategory,
   ASSET_CATEGORIES,
+  PeriodNote,
+  calculateNotesSubtotal,
+  formatSignedAmount,
   getCategoryLabel
 } from '../../../../models/asset.model';
 
@@ -64,6 +67,15 @@ export class AssetTimelineComponent implements OnChanges {
   sortDirection: 'desc' | 'asc' = 'desc';
 
   getCategoryLabel = getCategoryLabel;
+  calculateNotesSubtotal = calculateNotesSubtotal;
+  formatSignedAmount = formatSignedAmount;
+
+  getNoteAmountClass(amount: number): string {
+    const num = Number(amount) || 0;
+    if (num > 0) return 'positive';
+    if (num < 0) return 'negative';
+    return 'zero';
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['assets']) {
@@ -170,13 +182,12 @@ export class AssetTimelineComponent implements OnChanges {
     }
   }
 
-  areAllExpanded(): boolean {
-    if (this.pagedEntries().length === 0) return false;
-    return this.pagedEntries().every(e => this.expandedAssetIds.has(e.record.id));
+  hasAnyExpanded(): boolean {
+    return this.pagedEntries().some(e => this.expandedAssetIds.has(e.record.id));
   }
 
   toggleExpandAll(): void {
-    if (this.areAllExpanded()) {
+    if (this.hasAnyExpanded()) {
       for (const e of this.pagedEntries()) {
         this.expandedAssetIds.delete(e.record.id);
       }
@@ -192,9 +203,12 @@ export class AssetTimelineComponent implements OnChanges {
     return Math.round((itemValue / total) * 1000) / 10;
   }
 
-  getNotesTooltip(notes?: string[]): string {
+  getNotesTooltip(notes?: PeriodNote[]): string {
     if (!notes || notes.length === 0) return '';
-    return notes.map(n => `• ${n}`).join('\n');
+    const lines = notes.map(n => `• ${n.text} (${formatSignedAmount(n.amount)})`);
+    const subtotal = calculateNotesSubtotal(notes);
+    lines.push(`Subtotal: ${formatSignedAmount(subtotal)}`);
+    return lines.join('\n');
   }
 
   /**

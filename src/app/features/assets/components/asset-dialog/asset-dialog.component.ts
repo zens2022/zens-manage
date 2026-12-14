@@ -5,7 +5,13 @@ import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/materia
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { AssetItem, AssetRecord } from '../../../../models/asset.model';
+import {
+  AssetItem,
+  AssetRecord,
+  PeriodNote,
+  formatSignedAmount,
+  normalizePeriodNotes
+} from '../../../../models/asset.model';
 
 export interface AssetDialogData {
   editRecord?: AssetRecord;
@@ -20,6 +26,7 @@ export interface DialogAssetItem extends AssetItem {
 export interface DialogNoteItem {
   id: string;
   text: string;
+  amount: number;
 }
 
 @Component({
@@ -42,7 +49,10 @@ export class AssetDialogComponent implements OnInit {
   items: DialogAssetItem[] = [];
   notes: DialogNoteItem[] = [];
   newNoteText = '';
+  newNoteAmount: number | null = null;
   errorMessage = '';
+
+  formatSignedAmount = formatSignedAmount;
 
   get showPreviousColumn(): boolean {
     return !!this.data?.lastRecordDate;
@@ -71,9 +81,10 @@ export class AssetDialogComponent implements OnInit {
         prevValue: prevMap.get(i.name.trim().toLowerCase())
       }));
 
-      this.notes = (this.data.editRecord.notes || []).map(text => ({
+      this.notes = normalizePeriodNotes(this.data.editRecord.notes).map(note => ({
         id: this.generateId('note'),
-        text
+        text: note.text,
+        amount: note.amount
       }));
     } else {
       this.isEdit = false;
@@ -133,11 +144,14 @@ export class AssetDialogComponent implements OnInit {
   addNote(): void {
     const trimmed = this.newNoteText.trim();
     if (!trimmed) return;
+    const parsedAmount = Number(this.newNoteAmount);
     this.notes.push({
       id: this.generateId('note'),
-      text: trimmed
+      text: trimmed,
+      amount: Number.isFinite(parsedAmount) ? parsedAmount : 0
     });
     this.newNoteText = '';
+    this.newNoteAmount = null;
   }
 
   removeNote(index: number): void {
@@ -147,6 +161,21 @@ export class AssetDialogComponent implements OnInit {
   getActiveNotesCount(): number {
     const existingCount = this.notes.filter(n => n.text.trim().length > 0).length;
     return existingCount + (this.newNoteText.trim().length > 0 ? 1 : 0);
+  }
+
+  calculateNotesSubtotal(): number {
+    const savedSum = this.notes
+      .filter(n => n.text.trim().length > 0)
+      .reduce((sum, n) => sum + (Number(n.amount) || 0), 0);
+    const pendingSum = this.newNoteText.trim().length > 0 ? (Number(this.newNoteAmount) || 0) : 0;
+    return savedSum + pendingSum;
+  }
+
+  getAmountColorClass(amount: number | null | undefined): string {
+    const num = Number(amount) || 0;
+    if (num > 0) return 'positive';
+    if (num < 0) return 'negative';
+    return 'zero';
   }
 
   calculateTotal(): number {
@@ -166,12 +195,22 @@ export class AssetDialogComponent implements OnInit {
       return;
     }
 
-    const finalNotes = this.notes
-      .map(n => n.text.trim())
-      .filter(text => text.length > 0);
+    const finalNotes: PeriodNote[] = this.notes
+      .filter(n => n.text.trim().length > 0)
+      .map(n => {
+        const parsed = Number(n.amount);
+        return {
+          text: n.text.trim(),
+          amount: Number.isFinite(parsed) ? parsed : 0
+        };
+      });
     const pendingNote = this.newNoteText.trim();
     if (pendingNote) {
-      finalNotes.push(pendingNote);
+      const parsedPending = Number(this.newNoteAmount);
+      finalNotes.push({
+        text: pendingNote,
+        amount: Number.isFinite(parsedPending) ? parsedPending : 0
+      });
     }
 
     this.dialogRef.close({
