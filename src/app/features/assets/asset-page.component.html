@@ -32,19 +32,36 @@
         </mat-card-content>
       </mat-card>
     } @else {
-      <!-- Dual chart grid -->
+      <!-- Dual chart grid (main page shows statistical charts only) -->
       <div class="charts-grid">
         <app-asset-chart [data]="allAssets()" (pointClick)="onChartPointClick($event)"></app-asset-chart>
         <app-asset-category-chart [data]="allAssets()" (pointClick)="onChartPointClick($event)"></app-asset-category-chart>
       </div>
-
-      <!-- Asset timeline -->
-      <app-asset-timeline
-        #assetTimeline
-        [assets]="allAssets()"
-        (edit)="openEditDialog($event)"
-        (delete)="confirmDelete($event)">
-      </app-asset-timeline>
     }
+
+    <!-- Extensible left floating sidebar container -->
+    <app-floating-sidebar #sidebar>
+      <ng-template
+        appSidebarPanel
+        id="asset-detail"
+        label="Asset Detail"
+        subtitle="Track your net worth progression and asset allocations across each recorded checkpoint"
+        icon="timeline"
+        [badge]="allAssets().length">
+        @if (allAssets().length === 0) {
+          <div class="sidebar-empty-state">
+            <mat-icon>account_balance</mat-icon>
+            <p>No asset records yet.</p>
+          </div>
+        } @else {
+          <app-asset-timeline
+            #assetTimeline
+            [assets]="allAssets()"
+            (edit)="openEditDialog($event)"
+            (delete)="confirmDelete($event)">
+          </app-asset-timeline>
+        }
+      </ng-template>
+    </app-floating-sidebar>
   }
 </div>

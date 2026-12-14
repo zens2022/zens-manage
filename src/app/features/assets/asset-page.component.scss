@@ -7,8 +7,12 @@
     max-width: 1760px;
   }
 
+  @media (max-width: 1720px) {
+    padding-left: 52px;
+  }
+
   @media (max-width: 768px) {
-    padding: 16px 12px 32px;
+    padding: 16px 12px 32px 48px;
   }
 }
 
@@ -67,5 +71,28 @@
 
   @media (max-width: 992px) {
     grid-template-columns: 1fr;
+  }
+}
+
+.sidebar-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px;
+  color: #64748b;
+  gap: 10px;
+  text-align: center;
+
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    color: #9fa8da;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
   }
 }

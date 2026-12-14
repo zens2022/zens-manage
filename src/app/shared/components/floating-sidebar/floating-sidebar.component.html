@@ -1,0 +1,77 @@
+<aside
+  class="floating-sidebar"
+  [class.open]="isOpen()"
+  [class.resizing]="isResizing()"
+  [style.width.px]="width()"
+  [attr.aria-hidden]="!isOpen()">
+
+  <!-- Sidebar Panel Surface -->
+  <div class="sidebar-surface">
+    <!-- Top Header Bar -->
+    <div class="sidebar-header">
+      @if (activePanel(); as current) {
+        <div class="sidebar-title-block">
+          <div class="sidebar-title-group">
+            <mat-icon class="sidebar-header-icon">{{ current.icon() }}</mat-icon>
+            <span class="sidebar-header-title">{{ current.label() }}</span>
+            @if (current.badge() !== null && current.badge() !== undefined) {
+              <span class="sidebar-header-badge">{{ current.badge() }}</span>
+            }
+          </div>
+          @if (current.subtitle()) {
+            <p class="sidebar-header-subtitle">{{ current.subtitle() }}</p>
+          }
+        </div>
+      }
+
+      <button
+        mat-icon-button
+        class="sidebar-close-btn"
+        (click)="close()"
+        matTooltip="Collapse sidebar (Esc)">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+    </div>
+
+    <!-- Scrollable Dynamic Content Area -->
+    <div class="sidebar-content-scroll">
+      @for (panel of panels(); track panel.id()) {
+        <div
+          class="sidebar-panel-slot"
+          [hidden]="activePanel()?.id() !== panel.id()">
+          <ng-container [ngTemplateOutlet]="panel.templateRef"></ng-container>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Right-Edge Drag Resize Handle (active when open) -->
+  @if (isOpen()) {
+    <div
+      class="resize-handle"
+      (pointerdown)="onResizeStart($event)"
+      title="Drag to resize width">
+      <div class="resize-grip"></div>
+    </div>
+  }
+
+  <!-- Right-Edge Extensible Tag Rail -->
+  <div class="sidebar-tags-rail" role="tablist" aria-label="Sidebar panels">
+    @for (panel of panels(); track panel.id()) {
+      <button
+        type="button"
+        class="sidebar-tag"
+        role="tab"
+        [class.active]="isOpen() && activePanel()?.id() === panel.id()"
+        [attr.aria-selected]="isOpen() && activePanel()?.id() === panel.id()"
+        [attr.aria-expanded]="isOpen() && activePanel()?.id() === panel.id()"
+        (click)="toggle(panel.id())">
+        <mat-icon class="tag-icon">{{ panel.icon() }}</mat-icon>
+        <span class="tag-label">{{ panel.label() }}</span>
+        <mat-icon class="tag-chevron">
+          {{ isOpen() && activePanel()?.id() === panel.id() ? 'chevron_left' : 'chevron_right' }}
+        </mat-icon>
+      </button>
+    }
+  </div>
+</aside>

@@ -14,6 +14,8 @@ import { AssetChartComponent } from './components/asset-chart/asset-chart.compon
 import { AssetCategoryChartComponent } from './components/asset-category-chart/asset-category-chart.component';
 import { AssetTimelineComponent } from './components/asset-timeline/asset-timeline.component';
 import { AssetDialogComponent } from './components/asset-dialog/asset-dialog.component';
+import { FloatingSidebarComponent } from '../../shared/components/floating-sidebar/floating-sidebar.component';
+import { SidebarPanelDirective } from '../../shared/components/floating-sidebar/sidebar-panel.directive';
 
 @Component({
   selector: 'app-asset-page',
@@ -28,7 +30,9 @@ import { AssetDialogComponent } from './components/asset-dialog/asset-dialog.com
     AuthLockComponent,
     AssetChartComponent,
     AssetCategoryChartComponent,
-    AssetTimelineComponent
+    AssetTimelineComponent,
+    FloatingSidebarComponent,
+    SidebarPanelDirective
   ],
   templateUrl: './asset-page.component.html',
   styleUrl: './asset-page.component.scss'
@@ -40,6 +44,7 @@ export class AssetPageComponent implements OnInit {
   private dialog = inject(MatDialog);
   private snackBar = inject(MatSnackBar);
 
+  @ViewChild('sidebar') sidebar?: FloatingSidebarComponent;
   @ViewChild('assetTimeline') assetTimeline?: AssetTimelineComponent;
 
   allAssets = signal<AssetRecord[]>([]);
@@ -62,9 +67,10 @@ export class AssetPageComponent implements OnInit {
   }
 
   /**
-   * When user clicks a data point on chart, scroll and highlight in AssetTimeline
+   * When user clicks a data point on chart, expand the Asset Detail sidebar and highlight the record
    */
   onChartPointClick(record: AssetRecord): void {
+    this.sidebar?.open('asset-detail');
     this.assetTimeline?.highlightRecord(record);
   }
 

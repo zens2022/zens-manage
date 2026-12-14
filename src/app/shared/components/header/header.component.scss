@@ -1,3 +1,10 @@
+:host {
+  position: sticky;
+  top: 0;
+  z-index: 950;
+  display: block;
+}
+
 .header-toolbar {
   display: flex;
   align-items: center;
