@@ -18,6 +18,7 @@ The entire system enforces **End-to-End Encryption (E2EE)**: all asset records�
   - [1. GitHub Pages (Automated CI/CD)](#1-github-pages-automated-cicd)
   - [2. Local Docker Container Deployment](#2-local-docker-container-deployment)
 - [📁 Project Structure](#-project-structure)
+- [📄 License](#-license)
 
 ---
 
@@ -30,11 +31,15 @@ The entire system enforces **End-to-End Encryption (E2EE)**: all asset records�
   * Automatically downloads cloud data when local storage is empty to prevent accidental overwrites or data loss.
   * Supports 3.5s debounced background auto-upload and manual force-sync from the top navigation bar.
 * 📈 **Interactive Dual Charts (ECharts)**:
-  * **Total Net Worth Trend**: Visualizes long-term growth curve, calculating period-over-period change amounts, percentage variations, and any recorded period notes in hover tooltips.
+  * **Total Net Worth Trend**: Visualizes the long-term growth curve with period-over-period change amounts and percentage variations in hover tooltips. Checkpoints that contain period notes are distinguished with **solid filled dots** (vs. hollow dots for entries without notes).
   * **Asset Category Trend**: Tracks accumulation, period-over-period category deltas, and relative percentage share across "Cash, Investment, Other, Uncategorized" over time with interactive legend filtering.
-  * Clicking any chart node smoothly jumps to, expands, and highlights the corresponding timeline checkpoint below.
-* 🗓️ **Interactive Asset Timeline**: Displays historical checkpoints along a vertical timeline with aligned category columns, period-over-period change badges, expandable allocation details with share bars, sort toggling, and pagination.
-* 📝 **Bulleted Period Notes & Highlights**: Attach itemized notes to each asset checkpoint to document major events since the previous record (e.g., non-routine purchases such as a new phone/laptop, travel, or special investment moves). Notes are previewable as timeline badges, expanded cards, and chart tooltips, and are preserved across E2EE sync and JSON backups.
+  * Clicking any chart node automatically expands the floating **`Asset Detail`** sidebar, scrolls to, expands, and highlights the corresponding checkpoint.
+* 🗂️ **Extensible Floating Sidebar Container**:
+  * Keeps the main page clean and focused solely on statistical charts while tucking detailed records into a floating left-side overlay drawer that never pushes or reflows the charts.
+  * Built as a reusable container (`FloatingSidebarComponent` + `SidebarPanelDirective`): future tracking panels can be added simply by declaring a new `<ng-template appSidebarPanel>` tag.
+  * Features a right-edge vertical tag rail (currently **`Asset Detail`**), mouse-drag width resizing on the right edge (persisted in `localStorage`), and convenient closing via clicking outside, pressing `Esc`, clicking the active tag, or the collapse button.
+* 🗓️ **Container-Responsive Asset Timeline (`Asset Detail`)**: Displays historical checkpoints along a slim vertical timeline with top-bar dates/badges/actions, Net Worth & period-over-period change chips, category breakdown strips, expandable allocation details with share bars, sort toggling, smart `Expand All` / `Collapse All` toggle (switches to `Collapse All` whenever any card on the page is expanded), and pagination. Uses CSS `@container` queries to adapt smoothly as the sidebar is resized.
+* 📝 **Period Notes & Highlights (with Amounts & Subtotals)**: Attach itemized notes with optional signed **amounts (`NT$`)** to each checkpoint to document notable events since the previous record (e.g., non-routine purchases, travel, bonuses, or special investment moves). Automatically computes a **Subtotal** per checkpoint with positive (green), negative (red), and zero (neutral) color coding. Legacy text-only notes are automatically normalized with `amount: 0` across local storage, E2EE cloud sync, and JSON backups.
 * 🏷️ **Asset Categorization & Badges**: Each entry supports category tagging (Cash, Investment, Other, Uncategorized), presented as colored badges with full backward compatibility for older records.
 * 📑 **Unified Create/Edit Dialog & Previous Value Comparison**: Automatically carries over previous item names and categories when creating a record, and displays a `Prev` comparison column in both create and edit dialogs with one-click fill from the prior checkpoint.
 * 💾 **JSON Backup Export & Import**: Export all decrypted asset records (including categories and period notes) to a timestamped JSON file or restore from a backup directly via the top-right menu, automatically triggering cloud sync.
@@ -167,20 +172,29 @@ zens-manage/
 │   │   │   └── sync/               # Bidirectional sync coordinator (SyncManager)
 │   │   ├── features/assets/        # Asset domain module
 │   │   │   ├── components/         # Presentational components
-│   │   │   │   ├── asset-chart/          # ECharts total net worth trend chart
+│   │   │   │   ├── asset-chart/          # ECharts total net worth trend chart (solid-dot note markers)
 │   │   │   │   ├── asset-category-chart/ # ECharts asset category distribution chart
-│   │   │   │   ├── asset-dialog/         # Unified create/edit asset record & bulleted notes dialog
-│   │   │   │   ├── asset-timeline/       # Chronological asset timeline with expandable details & notes
+│   │   │   │   ├── asset-dialog/         # Unified create/edit record & period notes (with amounts & subtotal) dialog
+│   │   │   │   ├── asset-timeline/       # Container-responsive asset timeline with expandable details & notes
 │   │   │   │   └── auth-lock/            # Unauthenticated security lock screen
-│   │   │   ├── asset-page.component.ts/html/scss  # Main asset smart container
-│   │   ├── models/                 # Global TypeScript models and constants
-│   │   ├── shared/components/      # Shared components (Header & sync status light)
+│   │   │   ├── asset-page.component.ts/html/scss  # Main chart dashboard & sidebar host
+│   │   ├── models/                 # Global TypeScript models, note normalizers & helpers
+│   │   ├── shared/components/      # Shared UI components
+│   │   │   ├── floating-sidebar/         # Extensible resizable floating sidebar container & panel directive
+│   │   │   └── header/                   # Sticky top navigation bar & sync status indicator
 │   │   ├── app.ts / app.html       # Root application shell
 │   │   └── app.routes.ts           # Application routing
 │   ├── environments/               # Environment configuration files
 │   ├── index.html                  # Main HTML entry point
 │   └── styles.scss                 # Global styling and Material theme configuration
 ├── angular.json                    # Angular CLI configuration
+├── LICENSE                         # MIT License
 ├── package.json                    # Dependencies and npm scripts
 └── README.md                       # Comprehensive project documentation
 ```
+
+---
+
+## 📄 License
+
+This project is licensed under the [MIT License](LICENSE).
