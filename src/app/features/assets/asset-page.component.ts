@@ -12,6 +12,7 @@ import { AssetRecord } from '../../models/asset.model';
 import { AuthLockComponent } from './components/auth-lock/auth-lock.component';
 import { AssetChartComponent } from './components/asset-chart/asset-chart.component';
 import { AssetCategoryChartComponent } from './components/asset-category-chart/asset-category-chart.component';
+import { AssetQuarterlyChartComponent } from './components/asset-quarterly-chart/asset-quarterly-chart.component';
 import { AssetTimelineComponent } from './components/asset-timeline/asset-timeline.component';
 import { AssetDialogComponent } from './components/asset-dialog/asset-dialog.component';
 import { FloatingSidebarComponent } from '../../shared/components/floating-sidebar/floating-sidebar.component';
@@ -30,6 +31,7 @@ import { SidebarPanelDirective } from '../../shared/components/floating-sidebar/
     AuthLockComponent,
     AssetChartComponent,
     AssetCategoryChartComponent,
+    AssetQuarterlyChartComponent,
     AssetTimelineComponent,
     FloatingSidebarComponent,
     SidebarPanelDirective

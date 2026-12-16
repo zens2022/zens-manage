@@ -8,12 +8,6 @@
         <h1 class="page-title">Asset List</h1>
         <p class="page-subtitle">{{ allAssets().length }} historical record(s) in total</p>
       </div>
-      <div class="action-buttons">
-        <button mat-flat-button color="primary" (click)="openCreateDialog()" class="new-asset-btn">
-          <mat-icon>add</mat-icon>
-          New Asset Record
-        </button>
-      </div>
     </div>
 
     <!-- Empty state card -->
@@ -32,10 +26,11 @@
         </mat-card-content>
       </mat-card>
     } @else {
-      <!-- Dual chart grid (main page shows statistical charts only) -->
+      <!-- Charts grid (main page shows statistical charts only) -->
       <div class="charts-grid">
         <app-asset-chart [data]="allAssets()" (pointClick)="onChartPointClick($event)"></app-asset-chart>
         <app-asset-category-chart [data]="allAssets()" (pointClick)="onChartPointClick($event)"></app-asset-category-chart>
+        <app-asset-quarterly-chart [data]="allAssets()" (pointClick)="onChartPointClick($event)"></app-asset-quarterly-chart>
       </div>
     }
 
@@ -52,11 +47,16 @@
           <div class="sidebar-empty-state">
             <mat-icon>account_balance</mat-icon>
             <p>No asset records yet.</p>
+            <button mat-flat-button color="primary" (click)="openCreateDialog()">
+              <mat-icon>add</mat-icon>
+              New Asset Record
+            </button>
           </div>
         } @else {
           <app-asset-timeline
             #assetTimeline
             [assets]="allAssets()"
+            (create)="openCreateDialog()"
             (edit)="openEditDialog($event)"
             (delete)="confirmDelete($event)">
           </app-asset-timeline>
