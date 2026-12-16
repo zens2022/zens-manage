@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject, signal } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
@@ -50,8 +50,10 @@ export interface TimelineEntry {
 })
 export class AssetTimelineComponent implements OnChanges {
   private snackBar = inject(MatSnackBar);
+  private timelineFlow = viewChild<ElementRef<HTMLElement>>('timelineFlow');
 
   @Input() assets: AssetRecord[] = [];
+  @Output() create = new EventEmitter<void>();
   @Output() edit = new EventEmitter<AssetRecord>();
   @Output() delete = new EventEmitter<AssetRecord>();
 
@@ -160,6 +162,10 @@ export class AssetTimelineComponent implements OnChanges {
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
     this.updatePagedEntries();
+    const container = this.timelineFlow()?.nativeElement;
+    if (container) {
+      container.scrollTop = 0;
+    }
   }
 
   toggleSortDirection(): void {

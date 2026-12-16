@@ -1,9 +1,10 @@
 <div class="timeline-wrapper">
   <!-- Compact Controls Bar -->
   <div class="timeline-controls-bar">
-    <span class="controls-summary">
-      {{ assets.length }} Snapshot{{ assets.length === 1 ? '' : 's' }}
-    </span>
+    <button mat-flat-button color="primary" (click)="create.emit()" class="new-record-btn">
+      <mat-icon>add</mat-icon>
+      New Asset Record
+    </button>
     <div class="toolbar-actions">
       <button mat-stroked-button (click)="toggleSortDirection()" class="tool-btn">
         <mat-icon>{{ sortDirection === 'desc' ? 'arrow_downward' : 'arrow_upward' }}</mat-icon>
@@ -18,7 +19,7 @@
   </div>
 
   <!-- Timeline Flow Container -->
-  <div class="timeline-flow">
+  <div class="timeline-flow" #timelineFlow>
     @for (entry of pagedEntries(); track entry.record.id; let isFirst = $first; let isLast = $last) {
       <div
         class="timeline-item"

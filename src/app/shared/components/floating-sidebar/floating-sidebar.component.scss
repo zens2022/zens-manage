@@ -122,18 +122,20 @@
 
 .sidebar-content-scroll {
   flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 16px;
   container-type: inline-size;
-
-  @media (max-width: 768px) {
-    padding: 12px;
-  }
 }
 
 .sidebar-panel-slot {
   width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 
   &[hidden] {
     display: none !important;
